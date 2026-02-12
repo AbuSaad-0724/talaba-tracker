@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Talaba Tracker">
+    <title>Talaba Tracker</title>
+    <link rel="stylesheet" href="index.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0f172a">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3209/3209265.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+
+<body>
+    <!-- Login Screen -->
+    <div id="login-overlay" class="login-overlay">
+        <div class="login-card glass">
+            <div class="login-header">
+                <i class="fas fa-user-shield accent-text"></i>
+                <h2 id="login-title">Xush kelibsiz</h2>
+                <p id="login-msg">Ilovaga kirish uchun parolni kiriting</p>
+            </div>
+            <div class="login-body">
+                <div class="input-group">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="login-username" placeholder="Foydalanuvchi nomi">
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="login-password" placeholder="Parol">
+                </div>
+                <button id="login-btn">Kirish <i class="fas fa-sign-in-alt"></i></button>
+                <!-- Registration button removed: Only admin can create users -->
+            </div>
+        </div>
+    </div>
+
+    <div class="app-container" id="main-app" style="display: none;">
+        <!-- Sidebar/Navigation -->
+        <nav class="side-nav">
+            <div class="nav-brand">
+                <i class="fas fa-rocket accent-text"></i>
+                <span>Talaba Tracker</span>
+            </div>
+            <ul class="nav-links">
+                <li class="active" data-tab="dashboard"><i class="fas fa-th-large"></i> <span>Asosiy</span></li>
+                <li data-tab="schedule"><i class="fas fa-clock"></i> <span>Soatlik</span></li>
+                <li data-tab="habits"><i class="fas fa-check-circle"></i> <span>Odatlar</span></li>
+                <li data-tab="calendar"><i class="fas fa-calendar-alt"></i> <span>Oylik</span></li>
+                <li data-tab="finance"><i class="fas fa-wallet"></i> <span>Moliya</span></li>
+                <li id="admin-nav" style="display: none;" data-tab="admin"><i class="fas fa-user-shield"></i>
+                    <span>Admin</span>
+                </li>
+            </ul>
+            <div class="theme-toggle" id="theme-toggle">
+                <i class="fas fa-moon"></i>
+            </div>
+            <div class="logout-btn" id="logout-btn"
+                style="margin-top: 10px; padding: 15px; text-align: center; cursor: pointer; color: var(--danger-color);">
+                <i class="fas fa-sign-out-alt"></i>
+            </div>
+        </nav>
+
+        <main class="content-area">
+            <header>
+                <div class="header-info">
+                    <h1 id="page-title">Asosiy Dashboard</h1>
+                    <p id="date-display"></p>
+                </div>
+            </header>
+
+            <!-- 1. DASHBOARD SECTION -->
+            <section id="dashboard" class="tab-content active">
+                <div class="stats-grid">
+                    <div class="stat-card glass finance-summary">
+                        <h3>Moliya (Bu oy)</h3>
+                        <div class="finance-row">
+                            <span class="label">Kirim:</span>
+                            <span id="total-income" class="success-text">0 so'm</span>
+                        </div>
+                        <div class="finance-row">
+                            <span class="label">Chiqim:</span>
+                            <span id="total-expense" class="danger-text">0 so'm</span>
+                        </div>
+                        <div class="balance-bar">
+                            <div id="balance-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="stat-card glass">
+                        <h3>Bugungi Rejalar</h3>
+                        <div class="progress-circle" id="today-progress">
+                            <span id="today-progress-text">0%</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="recent-plans glass">
+                    <h3>Tezkor Reja</h3>
+                    <div class="quick-input">
+                        <input type="text" id="quick-task-input" placeholder="Muhim reja...">
+                        <button id="quick-add-btn"><i class="fas fa-plus"></i></button>
+                    </div>
+                    <ul id="quick-task-list" class="task-list"></ul>
+                </div>
+            </section>
+
+            <!-- 2. SCHEDULE (HOURLY/DAILY) SECTION -->
+            <section id="schedule" class="tab-content">
+                <div class="schedule-container glass">
+                    <div class="schedule-header">
+                        <h2>Kunlik Tartib</h2>
+                        <input type="date" id="schedule-date-picker">
+                    </div>
+                    <div class="hourly-grid" id="hourly-grid">
+                        <!-- Hours will be generated here by JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. CALENDAR (MONTHLY) SECTION -->
+            <section id="calendar" class="tab-content">
+                <div class="calendar-container glass">
+                    <div class="calendar-header">
+                        <button id="prev-month"><i class="fas fa-chevron-left"></i></button>
+                        <h2 id="current-month-year">Yanvar 2026</h2>
+                        <button id="next-month"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                    <div class="calendar-grid-header">
+                        <span>Du</span><span>Se</span><span>Ch</span><span>Pa</span><span>Ju</span><span>Sh</span><span>Ya</span>
+                    </div>
+                    <div class="calendar-days" id="calendar-days">
+                        <!-- Days will be generated by JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- HABITS SECTION -->
+            <section id="habits" class="tab-content">
+                <div class="glass" style="margin-bottom: 20px;">
+                    <h3>Yangi Odat Qo'shish</h3>
+                    <div class="input-group" style="margin-top: 10px;">
+                        <input type="text" id="habit-input" placeholder="Yangi odat (masalan: 2 litr suv ichish)">
+                        <button id="add-habit-btn" style="width: auto; padding: 0 20px;"><i
+                                class="fas fa-plus"></i></button>
+                    </div>
+                </div>
+                <div class="habits-grid" id="habits-list">
+                    <!-- Habits will be generated here -->
+                </div>
+            </section>
+
+            <!-- 4. FINANCE SECTION -->
+            <section id="finance" class="tab-content">
+                <!-- Finance Statistics with Charts -->
+                <div class="finance-stats-row">
+                    <div class="chart-card glass">
+                        <h3>Kirim vs Chiqim</h3>
+                        <canvas id="pieChart"></canvas>
+                    </div>
+                    <div class="chart-card glass">
+                        <h3>Oylik Trend</h3>
+                        <canvas id="barChart"></canvas>
+                    </div>
+                    <div class="chart-card glass">
+                        <h3>Kategoriyalar</h3>
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="finance-grid">
+                    <div class="finance-input-card glass">
+                        <h3>Kirim/Chiqim Qo'shish</h3>
+                        <input type="number" id="finance-amount" placeholder="Summa (so'm)">
+                        <input type="text" id="finance-desc" placeholder="Izoh (masalan: Oylik, Bozor...)">
+                        <select id="finance-type" onchange="updateCategories()">
+                            <option value="expense">Chiqim</option>
+                            <option value="income">Kirim</option>
+                        </select>
+                        <select id="finance-category">
+                            <!-- Categories will be loaded by JS -->
+                        </select>
+                        <button id="add-finance-btn">Saqlash</button>
+                    </div>
+                    <div class="finance-history glass">
+                        <h3>Tarix</h3>
+                        <div class="table-container">
+                            <table id="finance-table">
+                                <thead>
+                                    <tr>
+                                        <th>Sana</th>
+                                        <th>Kategoriya</th>
+                                        <th>Izoh</th>
+                                        <th>Summa</th>
+                                        <th>Amal</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="finance-list">
+                                    <!-- Finance items -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. ADMIN SECTION -->
+            <section id="admin" class="tab-content">
+                <div class="admin-dashboard-grid">
+                    <!-- User Creation Card -->
+                    <div class="stat-card glass anim-fade-up">
+                        <h3>Foydalanuvchi Yaratish</h3>
+                        <div class="input-group" style="margin-bottom: 10px;">
+                            <i class="fas fa-user-plus"></i>
+                            <input type="text" id="new-username" placeholder="Yangi login">
+                        </div>
+                        <div class="input-group" style="margin-bottom: 10px;">
+                            <i class="fas fa-key"></i>
+                            <input type="text" id="new-password" placeholder="Parol">
+                        </div>
+                        <button id="create-user-btn" style="width: 100%;">Qo'shish</button>
+                    </div>
+
+                    <div class="stat-card glass anim-fade-up">
+                        <h3>Tizim Statistikasi</h3>
+                        <div class="admin-stats">
+                            <div class="admin-stat-item">
+                                <span class="label">Jami Foydalanuvchilar:</span>
+                                <span id="total-users-count" class="accent-text">0</span>
+                            </div>
+                            <div class="admin-stat-item">
+                                <span class="label">Jami Kirim:</span>
+                                <span id="admin-total-income" class="success-text">0 so'm</span>
+                            </div>
+                            <div class="admin-stat-item">
+                                <span class="label">Jami Chiqim:</span>
+                                <span id="admin-total-expense" class="danger-text">0 so'm</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="user-list-card glass anim-fade-up" style="animation-delay: 0.1s; grid-column: span 2;">
+                        <h3>Foydalanuvchilar Ro'yxati</h3>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Foydalanuvchi</th>
+                                        <th>Xolati</th>
+                                        <th>Amal</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-user-list">
+                                    <!-- Users list -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="main.js"></script>
+</body>
+
+</html>
